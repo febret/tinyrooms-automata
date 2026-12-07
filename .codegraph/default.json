@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "name": "default",
+  "sizeMetric": "loc",
+  "layoutAlgorithm": "elk-layered",
+  "componentGroupingEnabled": false,
+  "pinnedGroupOverrides": {
+    "comp:src/tinyrooms_automata/config.py": true
+  },
+  "expandedDirs": [
+    ""
+  ],
+  "nodes": {
+    "dir:src": {
+      "x": 259,
+      "y": 105,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/cli::src/tinyrooms_automata/cli/__init__.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:src/tinyrooms_automata/cli::src/tinyrooms_automata/cli/main.py": {
+      "x": 12,
+      "y": 124
+    },
+    "dir:src/tinyrooms_automata/client::src/tinyrooms_automata/client/__init__.py": {
+      "x": 12,
+      "y": 93
+    },
+    "dir:src/tinyrooms_automata/client::src/tinyrooms_automata/client/auth.py": {
+      "x": 793,
+      "y": 192
+    },
+    "dir:src/tinyrooms_automata/client::src/tinyrooms_automata/client/connection.py": {
+      "x": 237,
+      "y": 12,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/client::src/tinyrooms_automata/client/http_actions.py": {
+      "x": 499,
+      "y": 286,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/client::src/tinyrooms_automata/client/protocol.py": {
+      "x": 793,
+      "y": 21
+    },
+    "dir:src/tinyrooms_automata/client::src/tinyrooms_automata/client/state.py": {
+      "x": 38,
+      "y": 285,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/daemon::src/tinyrooms_automata/daemon/__init__.py": {
+      "x": 363,
+      "y": 263,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/daemon::src/tinyrooms_automata/daemon/api.py": {
+      "x": -35,
+      "y": -41,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/daemon::src/tinyrooms_automata/daemon/manager.py": {
+      "x": 370,
+      "y": -59,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/daemon::src/tinyrooms_automata/daemon/scaffold.py": {
+      "x": 783,
+      "y": -54,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/__init__.py": {
+      "x": 105,
+      "y": 44,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/attention.py": {
+      "x": 490,
+      "y": 113,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/hooks.py": {
+      "x": 976,
+      "y": 629,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/memory.py": {
+      "x": 1179,
+      "y": 462,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/runner.py": {
+      "x": 350,
+      "y": 412,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/tools.py": {
+      "x": 917,
+      "y": 115,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/llm::src/tinyrooms_automata/llm/__init__.py": {
+      "x": 12,
+      "y": 54
+    },
+    "dir:src/tinyrooms_automata/llm::src/tinyrooms_automata/llm/governor.py": {
+      "x": 71,
+      "y": 332,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/llm::src/tinyrooms_automata/llm/prompts.py": {
+      "x": -1,
+      "y": -127,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/llm::src/tinyrooms_automata/llm/provider.py": {
+      "x": 6,
+      "y": 63,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata/web::src/tinyrooms_automata/web/app.js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:src/tinyrooms_automata::comp:src/tinyrooms_automata/daemon/scaffold.py": {
+      "x": 1144,
+      "y": -212,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata::dir:src/tinyrooms_automata/cli": {
+      "x": 4,
+      "y": 262,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata::dir:src/tinyrooms_automata/client": {
+      "x": 1079,
+      "y": 637,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata::dir:src/tinyrooms_automata/daemon": {
+      "x": 456,
+      "y": 590,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata::dir:src/tinyrooms_automata/harness": {
+      "x": 460,
+      "y": 16,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata::dir:src/tinyrooms_automata/llm": {
+      "x": 1248,
+      "y": 109,
+      "pinned": true
+    },
+    "dir:src/tinyrooms_automata::dir:src/tinyrooms_automata/web": {
+      "x": 180,
+      "y": 12
+    },
+    "dir:src/tinyrooms_automata::src/tinyrooms_automata/__init__.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:src/tinyrooms_automata::src/tinyrooms_automata/config.py": {
+      "x": 1539,
+      "y": 378,
+      "pinned": true
+    },
+    "dir:src::comp:src/tinyrooms_automata/client/auth.py": {
+      "x": 258,
+      "y": -330,
+      "pinned": true
+    },
+    "dir:src::comp:src/tinyrooms_automata/config.py": {
+      "x": -6,
+      "y": -152,
+      "pinned": true
+    },
+    "dir:src::dir:src/tinyrooms_automata": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:templates": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:templates/default_bot::templates/default_bot/behavior.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:templates::dir:templates/default_bot": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:tests": {
+      "x": 12,
+      "y": 311
+    },
+    "dir:tests::tests/test_attention.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:tests::tests/test_auth_repair.py": {
+      "x": 241,
+      "y": 160,
+      "pinned": true
+    },
+    "dir:tests::tests/test_hooks_and_memory.py": {
+      "x": -48,
+      "y": 184,
+      "pinned": true
+    },
+    "dir:tests::tests/test_state_mirror.py": {
+      "x": 180,
+      "y": 12
+    }
+  },
+  "customGroups": [],
+  "virtualEdges": [],
+  "wireTies": [
+    {
+      "id": "tie-1796624180139",
+      "x": 1157,
+      "y": 385,
+      "angle": 15,
+      "edgeIds": [
+        "dir:src/tinyrooms_automata/cli=>src/tinyrooms_automata/config.py",
+        "dir:src/tinyrooms_automata/daemon=>src/tinyrooms_automata/config.py",
+        "dir:src/tinyrooms_automata/harness=>src/tinyrooms_automata/config.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796624184794",
+      "x": 875,
+      "y": 659,
+      "angle": -15,
+      "edgeIds": [
+        "dir:src/tinyrooms_automata/daemon=>dir:src/tinyrooms_automata/client",
+        "dir:src/tinyrooms_automata/daemon=>src/tinyrooms_automata/config.py",
+        "dir:src/tinyrooms_automata/daemon=>dir:src/tinyrooms_automata/llm"
+      ],
+      "strandSpacing": 7
+    }
+  ],
+  "edgeWaypoints": {},
+  "mutedEdges": [],
+  "hiddenNodes": [
+    "dir:tests",
+    "src/tinyrooms_automata/client/__init__.py",
+    "src/tinyrooms_automata/daemon/__init__.py",
+    "src/tinyrooms_automata/harness/__init__.py",
+    "src/tinyrooms_automata/llm/__init__.py"
+  ],
+  "notes": [],
+  "visual": {
+    "showInspector": false,
+    "showMinimap": true,
+    "showGrid": true,
+    "showZoomPill": true,
+    "showNodeToolbar": true,
+    "titleFontSize": 14,
+    "symbolFontSize": 11,
+    "edgeWidth": 2,
+    "edgeOpacity": 0.8,
+    "borderScale": 1,
+    "tileRadius": 3,
+    "tilePadding": 3,
+    "accentColor": "",
+    "backgroundColor": "",
+    "surfaceColor": "",
+    "surfaceAltColor": "",
+    "borderColor": "",
+    "textColor": "",
+    "mutedTextColor": "",
+    "directoryBorderColor": ""
+  }
+}

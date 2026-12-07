@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tinyrooms Automata</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="daemon-dot"></span>
+      <h1>Tinyrooms Automata</h1>
+      <span class="meta" id="daemon-meta">Connecting...</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn primary" id="btn-create">+ New Bot</button>
+      <button class="btn" id="btn-start-all">Start All</button>
+      <button class="btn danger" id="btn-stop-all">Stop All</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="panel-title">Fleet (<span id="bot-count">0</span>)</div>
+      <div id="bot-list" class="bot-list"></div>
+    </aside>
+
+    <section class="workspace" id="workspace">
+      <div class="empty-state" id="empty-state">
+        Select a bot from the fleet or click <strong>+ New Bot</strong> to create one.
+      </div>
+
+      <div class="bot-detail hidden" id="bot-detail">
+        <div class="detail-header">
+          <div>
+            <h2 id="detail-name">Bot</h2>
+            <div class="detail-sub" id="detail-sub"></div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn primary" id="btn-start">Start</button>
+            <button class="btn" id="btn-stop">Stop</button>
+            <button class="btn" id="btn-restart">Restart</button>
+            <button class="btn" id="btn-wake">Wake LLM</button>
+            <button class="btn danger" id="btn-delete">Delete</button>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="card">
+            <div class="card-title">Live Room &amp; Stats</div>
+            <div id="room-panel" class="room-panel">Not connected.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Live Timeline &amp; Puppeteer</div>
+            <div id="timeline" class="timeline"></div>
+            <form id="cmd-form" class="cmd-form">
+              <input id="cmd-input" type="text" placeholder="Type chat or .command (e.g. .look, .go @way:...)" autocomplete="off" />
+              <button type="submit" class="btn primary">Send</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card editor-card">
+          <div class="editor-tabs">
+            <div class="tabs" id="file-tabs">
+              <button class="tab active" data-file="SOUL.md">SOUL.md</button>
+              <button class="tab" data-file="MEMORY.md">MEMORY.md</button>
+              <button class="tab" data-file="behavior.py">behavior.py</button>
+              <button class="tab" data-file="bot.yaml">bot.yaml</button>
+            </div>
+            <div class="editor-actions">
+              <span id="save-status" class="meta"></span>
+              <button class="btn primary" id="btn-save-file">Save &amp; Hot-Reload</button>
+            </div>
+          </div>
+          <textarea id="file-editor" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="create-modal" class="modal">
+    <form id="create-form" method="dialog">
+      <h3>Create New Tinyrooms Bot</h3>
+      <label>Bot ID / Username (3–24 chars)
+        <input name="bot_id" required pattern="[A-Za-z0-9][A-Za-z0-9_-]{2,23}" placeholder="e.g. pip_explorer" />
+      </label>
+      <label>Display Name
+        <input name="display_name" placeholder="e.g. Pip" />
+      </label>
+      <div class="row">
+        <label>Instance
+          <select name="instance_name" id="instance-select"></select>
+        </label>
+        <label>Passphrase
+          <input name="passphrase" value="bad-micio" />
+        </label>
+      </div>
+      <div class="row">
+        <label>Sticker Preset
+          <input name="sticker" value="s1.png" />
+        </label>
+        <label>Model Override (optional)
+          <input name="model" placeholder="default free model" />
+        </label>
+      </div>
+      <label class="checkbox">
+        <input type="checkbox" name="register_account" checked /> Register account on server now
+      </label>
+      <label class="checkbox">
+        <input type="checkbox" name="auto_start" checked /> Start bot immediately
+      </label>
+      <div id="create-error" class="error-text"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btn-cancel-create">Cancel</button>
+        <button type="submit" class="btn primary">Create Bot</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
