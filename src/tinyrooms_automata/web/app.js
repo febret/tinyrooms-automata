@@ -55,8 +55,33 @@ function renderRoomPanel(roomState) {
   }
   const c = roomState.counters || {};
   const occ = (roomState.occupants || []).map((o) => `@${o.username}`).join(", ") || "none";
-  const npcs = (roomState.npcs || []).map((n) => n.name).join(", ") || "none";
-  const exits = (roomState.exits || []).map((e) => `${e.label || e.id} (<code>@way:${e.id}</code>)`).join(", ") || "none";
+  const npcs = (roomState.npcs || []).map((n) => n.label).join(", ") || "none";
+  const exits = (roomState.exits || [])
+    .map((e) => `${escapeHtml(e.label || e.id)} (<code>@way:${escapeHtml(e.id)}</code>)`)
+    .join(", ") || "none";
+  const props = (roomState.props || [])
+    .slice(0, 12)
+    .map((p) => {
+      const actions = (p.actions || []).length ? ` · ${p.actions.map(escapeHtml).join(", ")}` : "";
+      return `<li>${escapeHtml(p.label)} <code>@prop:${escapeHtml(p.id)}</code>`
+        + (p.behavior ? ` <span class="meta">[${escapeHtml(p.behavior)}]</span>` : "")
+        + actions + `</li>`;
+    })
+    .join("");
+  const cards = (roomState.room_cards || [])
+    .slice(0, 8)
+    .map((card) => `${escapeHtml(card.label)} x${card.quantity}`)
+    .join(", ") || "none";
+  const inventory = (roomState.inventory || [])
+    .slice(0, 8)
+    .map((stack) => `${escapeHtml(stack.label)} x${stack.quantity}${stack.equipped ? " [E]" : ""}`)
+    .join(", ") || "none";
+  const activities = Object.entries(roomState.activities || {})
+    .map(([kind, activity]) => {
+      const state = activity.state ? ` (${escapeHtml(String(activity.state.phase || activity.state.status || ""))})` : "";
+      return `${escapeHtml(kind)}${state}`;
+    })
+    .join(", ") || "none";
 
   panel.innerHTML = `
     <h4>${escapeHtml(roomState.room_label || roomState.room_id)}</h4>
@@ -69,8 +94,13 @@ function renderRoomPanel(roomState) {
     <div><strong>Players:</strong> ${escapeHtml(occ)}</div>
     <div><strong>NPCs:</strong> ${escapeHtml(npcs)}</div>
     <div><strong>Exits:</strong> ${exits}</div>
+    <div><strong>Activities:</strong> ${escapeHtml(activities)}</div>
+    <div><strong>Floor cards:</strong> ${escapeHtml(cards)}</div>
+    <div><strong>Inventory:</strong> ${escapeHtml(inventory)}</div>
+    ${props ? `<div><strong>Props:</strong><ul class="room-props">${props}</ul></div>` : ""}
     <div class="meta" style="margin-top:6px;">
-      Props: ${roomState.props_count ?? 0} · Floor cards: ${roomState.room_cards_count ?? 0} · Inventory: ${roomState.inventory_count ?? 0} · Known rooms: ${roomState.known_rooms_count ?? 0}
+      Tasks: ${roomState.tasks_active ?? 0} active · Dialog: ${roomState.dialog ? "open" : "none"} ·
+      Known rooms: ${roomState.known_rooms_count ?? 0} · Worlds: ${roomState.known_worlds_count ?? 0}
     </div>
   `;
 }

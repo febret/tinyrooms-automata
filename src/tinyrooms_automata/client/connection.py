@@ -21,6 +21,7 @@ class SessionReplacedError(RuntimeError):
 
 
 EnvelopeCallback = Callable[[dict[str, Any]], Awaitable[None]]
+ResultCallback = Callable[[CommandResult], None]
 
 
 def build_ws_url(world_url: str) -> str:
@@ -39,10 +40,12 @@ class TinyroomsConnection:
         *,
         verify_tls: bool = True,
         on_envelope: EnvelopeCallback | None = None,
+        on_result: ResultCallback | None = None,
     ) -> None:
         self.session = session
         self.verify_tls = verify_tls
         self.on_envelope = on_envelope
+        self.on_result = on_result
 
         self._ws: ClientConnection | None = None
         self._recv_task: asyncio.Task[None] | None = None
@@ -62,10 +65,8 @@ class TinyroomsConnection:
 
         ssl_ctx: ssl.SSLContext | None = None
         if ws_url.startswith("wss://"):
-            if self.verify_tls:
-                ssl_ctx = ssl.create_default_context()
-            else:
-                ssl_ctx = ssl.create_default_context()
+            ssl_ctx = ssl.create_default_context()
+            if not self.verify_tls:
                 ssl_ctx.check_hostname = False
                 ssl_ctx.verify_mode = ssl.CERT_NONE
 
@@ -132,11 +133,22 @@ class TinyroomsConnection:
         self,
         layout_revision: int | None = None,
         environment_revision: int | None = None,
-    ) -> None:
+    ) -> bool:
+        """Ask the server for a refreshed snapshot, gated on cached revisions."""
+
         if not self.is_connected or self._ws is None:
-            return
+            return False
         envelope = encode_snapshot_request(layout_revision, environment_revision)
         await self._ws.send(json.dumps(envelope))
+        return True
+
+    async def send_rtc_presence(self, enabled: bool) -> bool:
+        """Toggle audio-chat presence (bots normally keep this disabled)."""
+
+        if not self.is_connected or self._ws is None:
+            return False
+        await self._ws.send(json.dumps({"v": 1, "type": "rtc.presence", "enabled": bool(enabled)}))
+        return True
 
     async def _recv_loop(self) -> None:
         assert self._ws is not None
@@ -154,10 +166,16 @@ class TinyroomsConnection:
                 etype = envelope.get("type")
                 if etype == "result":
                     result = CommandResult.from_envelope(envelope)
+                    if self.on_result is not None:
+                        try:
+                            self.on_result(result)
+                        except Exception:
+                            pass
                     fut = self._pending.get(result.request_id)
                     if fut is not None and not fut.done():
                         fut.set_result(result)
-                elif etype == "session.replaced":
+                    continue
+                if etype == "session.replaced":
                     msg = str(envelope.get("message") or "Session replaced by another client.")
                     self._closed_reason = SessionReplacedError(msg)
                     if self.on_envelope:

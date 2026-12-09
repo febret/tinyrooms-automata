@@ -53,6 +53,8 @@ class CommandResult:
     message: str | None = None
     payload: dict[str, Any] = field(default_factory=dict)
     events: list[dict[str, Any]] = field(default_factory=list)
+    toast: bool = True
+    log: bool = True
 
     @classmethod
     def from_envelope(cls, data: dict[str, Any]) -> CommandResult:
@@ -63,4 +65,6 @@ class CommandResult:
             message=data.get("message"),
             payload=data.get("payload") if isinstance(data.get("payload"), dict) else {},
             events=data.get("events") if isinstance(data.get("events"), list) else [],
+            toast=bool(data.get("toast", True)),
+            log=bool(data.get("log", True)),
         )

@@ -32,6 +32,14 @@ class TinyroomsHttpActions:
             },
         )
 
+    async def get_session(self) -> dict[str, Any]:
+        """Fetch the current account payload from ``/api/session``."""
+
+        async with self._client() as client:
+            resp = await client.get(f"{self.session.world_url}/api/session")
+            resp.raise_for_status()
+            return resp.json()
+
     async def get_bootstrap(self) -> dict[str, Any]:
         async with self._client() as client:
             resp = await client.get(f"{self.session.world_url}/api/bootstrap")

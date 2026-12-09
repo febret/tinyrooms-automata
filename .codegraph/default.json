@@ -42,9 +42,13 @@
       "y": 286,
       "pinned": true
     },
+    "dir:src/tinyrooms_automata/client::src/tinyrooms_automata/client/normalize.py": {
+      "x": 802,
+      "y": 251
+    },
     "dir:src/tinyrooms_automata/client::src/tinyrooms_automata/client/protocol.py": {
-      "x": 793,
-      "y": 21
+      "x": 606,
+      "y": 56
     },
     "dir:src/tinyrooms_automata/client::src/tinyrooms_automata/client/state.py": {
       "x": 38,
@@ -81,9 +85,14 @@
       "y": 113,
       "pinned": true
     },
+    "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/digest.py": {
+      "x": 1435,
+      "y": 605,
+      "pinned": true
+    },
     "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/hooks.py": {
-      "x": 976,
-      "y": 629,
+      "x": 1037,
+      "y": 782,
       "pinned": true
     },
     "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/memory.py": {
@@ -97,8 +106,8 @@
       "pinned": true
     },
     "dir:src/tinyrooms_automata/harness::src/tinyrooms_automata/harness/tools.py": {
-      "x": 917,
-      "y": 115,
+      "x": 1191,
+      "y": -4,
       "pinned": true
     },
     "dir:src/tinyrooms_automata/llm::src/tinyrooms_automata/llm/__init__.py": {
@@ -200,11 +209,6 @@
     "dir:tests::tests/test_attention.py": {
       "x": 12,
       "y": 12
-    },
-    "dir:tests::tests/test_auth_repair.py": {
-      "x": 241,
-      "y": 160,
-      "pinned": true
     },
     "dir:tests::tests/test_hooks_and_memory.py": {
       "x": -48,

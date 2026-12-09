@@ -43,7 +43,7 @@ class LLMConfig(BaseModel):
     base_url: str = "https://opencode.ai/zen/go/v1"
     model: str = "beam-contributor"
     fallback_models: list[str] = Field(
-        default_factory=lambda: ["subq-savant-1.4-free", "iceman-contributor-free"]
+        default_factory=lambda: ["iceman-contributor-free", "beam-contributor", "subq-savant-1.4-free"]
     )
     api_key: str = ""
     temperature: float = 0.8
@@ -79,10 +79,17 @@ class HarnessDefaults(BaseModel):
     debounce_seconds: float = 2.0
     min_turn_interval_seconds: float = 4.0
     heartbeat_seconds: float = 75.0
-    max_tool_steps_per_turn: int = 3
+    max_tool_steps_per_turn: int = 4
     low_energy_threshold: int = 5
     bot_to_bot_max_consecutive: int = 3
     bot_to_bot_cooldown_seconds: float = 25.0
+    wake_on_arrival: bool = True
+    wake_on_activity_state: bool = True
+    perception_prop_limit: int = 40
+    perception_card_limit: int = 25
+    perception_inventory_limit: int = 25
+    perception_chat_limit: int = 12
+    perception_max_chars: int = 16000
 
 
 class AppConfig(BaseModel):
@@ -127,6 +134,13 @@ class BotPacingOverride(BaseModel):
     low_energy_threshold: int | None = None
     bot_to_bot_max_consecutive: int | None = None
     bot_to_bot_cooldown_seconds: float | None = None
+    wake_on_arrival: bool | None = None
+    wake_on_activity_state: bool | None = None
+    perception_prop_limit: int | None = None
+    perception_card_limit: int | None = None
+    perception_inventory_limit: int | None = None
+    perception_chat_limit: int | None = None
+    perception_max_chars: int | None = None
 
 
 class BotConfig(BaseModel):

@@ -1,6 +1,7 @@
 """Hybrid code + LLM bot harness."""
 
 from .attention import AttentionFilter, PacingConfig
+from .digest import PerceptionLimits
 from .hooks import BehaviorHooks, BotContext
 from .memory import MemoryStore
 from .runner import BotRunner, BotStatus
@@ -14,5 +15,6 @@ __all__ = [
     "BotStatus",
     "MemoryStore",
     "PacingConfig",
+    "PerceptionLimits",
     "ToolRegistry",
 ]

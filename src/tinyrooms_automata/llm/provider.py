@@ -42,6 +42,58 @@ def _normalize_model_id(model: str, base_url: str) -> str:
     return cleaned
 
 
+def _has_tool_history(messages: list[dict[str, Any]]) -> bool:
+    return any(msg.get("role") == "tool" for msg in messages if isinstance(msg, dict))
+
+
+def _flatten_tool_history(messages: list[dict[str, Any]], *, note_limit: int = 1200) -> list[dict[str, Any]]:
+    """Rewrite structured tool-call history as plain text for models that reject it."""
+
+    base: list[dict[str, Any]] = []
+    notes: list[str] = []
+    pending: dict[str, tuple[str, str]] = {}
+    for message in messages:
+        if not isinstance(message, dict):
+            continue
+        role = message.get("role")
+        if role == "assistant" and message.get("tool_calls"):
+            for call in message.get("tool_calls") or []:
+                if not isinstance(call, dict):
+                    continue
+                function = call.get("function") or {}
+                pending[str(call.get("id") or "")] = (
+                    str(function.get("name") or "tool"),
+                    str(function.get("arguments") or "{}"),
+                )
+            content = str(message.get("content") or "").strip()
+            if content:
+                base.append({"role": "assistant", "content": content})
+            continue
+        if role == "tool":
+            name, arguments = pending.get(str(message.get("tool_call_id") or ""), ("tool", "{}"))
+            result = str(message.get("content") or "")
+            if len(result) > note_limit:
+                result = result[:note_limit] + "…"
+            notes.append(f"- {name}({arguments}) -> {result}")
+            continue
+        base.append(dict(message))
+    if notes:
+        joined = "\n".join(notes)
+        if len(joined) > 6000:
+            joined = joined[-6000:]
+        base.append(
+            {
+                "role": "user",
+                "content": (
+                    "Tool results so far:\n"
+                    + joined
+                    + "\nContinue the turn by calling the next tool, or reply with content."
+                ),
+            }
+        )
+    return base
+
+
 class LLMClient:
     """Async OpenAI Chat Completions client supporting tool calling and fallback models."""
 
@@ -101,9 +153,14 @@ class LLMClient:
         last_error = "No models configured."
         async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
             for model in self._candidate_models():
+                model_messages = messages
+                if "subq-savant" in model and _has_tool_history(messages):
+                    # subq's upstream rejects replayed assistant tool-call history;
+                    # flatten prior calls/results into a plain-text transcript.
+                    model_messages = _flatten_tool_history(messages)
                 body: dict[str, Any] = {
                     "model": model,
-                    "messages": messages,
+                    "messages": model_messages,
                     "temperature": self.temperature,
                     "max_tokens": self.max_tokens,
                 }
@@ -119,6 +176,12 @@ class LLMClient:
                     continue
 
                 if resp.status_code in (429, 500, 502, 503, 504, 404):
+                    last_error = f"{model}: HTTP {resp.status_code}: {resp.text[:240]}"
+                    continue
+                if resp.status_code in (400, 422):
+                    # Malformed/unsupported request for this candidate model (for
+                    # example a model whose upstream cannot replay tool-call
+                    # history). Try the next candidate instead of aborting.
                     last_error = f"{model}: HTTP {resp.status_code}: {resp.text[:240]}"
                     continue
                 if resp.status_code >= 400:

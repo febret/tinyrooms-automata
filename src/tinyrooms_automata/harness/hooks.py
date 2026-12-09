@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import inspect
 from pathlib import Path
+import shlex
 import sys
 from types import ModuleType
 from typing import Any
@@ -37,6 +38,46 @@ class BotContext:
         return self._runner.state
 
     @property
+    def account_id(self) -> str:
+        return self._runner.state.account_id
+
+    @property
+    def room(self) -> dict[str, Any]:
+        return self._runner.state.room
+
+    @property
+    def props(self) -> list[dict[str, Any]]:
+        return self._runner.state.props
+
+    @property
+    def occupants(self) -> list[dict[str, Any]]:
+        return self._runner.state.occupants
+
+    @property
+    def npcs(self) -> list[dict[str, Any]]:
+        return self._runner.state.npcs
+
+    @property
+    def room_cards(self) -> list[dict[str, Any]]:
+        return self._runner.state.room_cards
+
+    @property
+    def inventory(self) -> list[dict[str, Any]]:
+        return self._runner.state.inventory
+
+    @property
+    def activities(self) -> dict[str, dict[str, Any]]:
+        return self._runner.state.activities
+
+    @property
+    def tasks(self) -> dict[str, list[dict[str, Any]]]:
+        return self._runner.state.tasks
+
+    @property
+    def dialog(self) -> dict[str, Any] | None:
+        return self._runner.state.dialog
+
+    @property
     def memory(self) -> MemoryStore:
         return self._runner.memory
 
@@ -48,14 +89,46 @@ class BotContext:
         return await self._runner.send_command(command)
 
     async def say(self, text: str) -> Any:
-        cleaned = text.strip()
-        if cleaned.startswith((".", "\\")):
-            cleaned = " " + cleaned
-        return await self._runner.send_command(cleaned)
+        return await self._runner.send_command(f".say {shlex.quote(text)}")
 
     async def move(self, exit_id: str) -> Any:
         eid = exit_id[5:] if exit_id.startswith("@way:") else exit_id
         return await self._runner.send_command(f".go @way:{eid}")
+
+    async def look(self, target: str = "") -> Any:
+        return await self._runner.send_command(f".look {target}".strip())
+
+    async def inspect(self, target: str) -> Any:
+        return await self._runner.send_command(f".inspect {target}")
+
+    async def open_container(self, prop_id: str) -> Any:
+        pid = prop_id[6:] if prop_id.startswith("@prop:") else prop_id
+        return await self._runner.send_command(f".open @prop:{pid}")
+
+    async def use_card(self, stack_id: str, target: str = "") -> Any:
+        sid = stack_id[6:] if stack_id.startswith("@card:") else stack_id
+        suffix = f" {target}" if target else ""
+        return await self._runner.send_command(f".use @card:{sid}{suffix}")
+
+    async def emote(self, stack_id: str) -> Any:
+        sid = stack_id[6:] if stack_id.startswith("@card:") else stack_id
+        return await self._runner.send_command(f".emote @card:{sid}")
+
+    async def join_activity(self, kind: str, *, replace: bool = False) -> Any:
+        return await self._runner.send_command(f".play {kind}" + (" replace" if replace else ""))
+
+    async def activity_input(self, value: str, controller: str) -> Any:
+        cid = controller[6:] if controller.startswith("@prop:") else controller
+        return await self._runner.send_command(f".activity_input {value} @prop:{cid}")
+
+    def find_target(self, handle: str) -> dict[str, Any] | None:
+        return self._runner.state.find_target(handle)
+
+    def quick_actions(self, handle: str) -> list[dict[str, Any]]:
+        return self._runner.state.quick_actions_for(handle)
+
+    async def refresh_snapshot(self, *, full: bool = False) -> None:
+        await self._runner._request_snapshot(full=full)
 
     def wake_llm(self, hint: str = "Woken by behavior hook") -> None:
         self._runner.request_wake(hint)
