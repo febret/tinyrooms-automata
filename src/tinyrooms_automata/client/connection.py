@@ -22,6 +22,7 @@ class SessionReplacedError(RuntimeError):
 
 EnvelopeCallback = Callable[[dict[str, Any]], Awaitable[None]]
 ResultCallback = Callable[[CommandResult], None]
+ProtocolErrorCallback = Callable[[str, Exception, Any], None]
 
 
 def build_ws_url(world_url: str) -> str:
@@ -41,11 +42,14 @@ class TinyroomsConnection:
         verify_tls: bool = True,
         on_envelope: EnvelopeCallback | None = None,
         on_result: ResultCallback | None = None,
+        on_protocol_error: ProtocolErrorCallback | None = None,
     ) -> None:
         self.session = session
         self.verify_tls = verify_tls
         self.on_envelope = on_envelope
         self.on_result = on_result
+        self.on_protocol_error = on_protocol_error
+        self.protocol_errors = 0
 
         self._ws: ClientConnection | None = None
         self._recv_task: asyncio.Task[None] | None = None
@@ -158,19 +162,23 @@ class TinyroomsConnection:
                     raw = raw.decode("utf-8", errors="replace")
                 try:
                     envelope = json.loads(raw)
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as exc:
+                    self._report_protocol_error("decode", exc, raw)
                     continue
                 if not isinstance(envelope, dict):
+                    self._report_protocol_error(
+                        "envelope", TypeError(f"expected object, got {type(envelope).__name__}"), raw
+                    )
                     continue
 
-                etype = envelope.get("type")
+                etype = str(envelope.get("type") or "")
                 if etype == "result":
                     result = CommandResult.from_envelope(envelope)
                     if self.on_result is not None:
                         try:
                             self.on_result(result)
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            self._report_protocol_error("result", exc, envelope)
                     fut = self._pending.get(result.request_id)
                     if fut is not None and not fut.done():
                         fut.set_result(result)
@@ -185,8 +193,8 @@ class TinyroomsConnection:
                 if self.on_envelope:
                     try:
                         await self.on_envelope(envelope)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        self._report_protocol_error(etype or "envelope", exc, envelope)
         except ConnectionClosed as exc:
             if not self._closing:
                 self._closed_reason = exc
@@ -198,6 +206,13 @@ class TinyroomsConnection:
         finally:
             self._connected.clear()
             self._fail_pending(self._closed_reason or RuntimeError("WebSocket disconnected."))
+
+    def _report_protocol_error(self, kind: str, exc: Exception, payload: Any) -> None:
+        """Record a malformed frame or handler failure without dropping the socket."""
+
+        self.protocol_errors += 1
+        if self.on_protocol_error is not None:
+            self.on_protocol_error(kind, exc, payload)
 
     def _fail_pending(self, exc: Exception) -> None:
         for fut in list(self._pending.values()):

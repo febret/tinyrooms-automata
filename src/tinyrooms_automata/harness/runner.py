@@ -102,6 +102,8 @@ class BotRunner:
         self._event_task: asyncio.Task[None] | None = None
         self._catalog_task: asyncio.Task[None] | None = None
         self._awaiting_arrival = False
+        self._protocol_errors = 0
+        self._last_resync_at = 0.0
 
         self._load_persisted_state()
         self._reload_hooks()
@@ -406,7 +408,8 @@ class BotRunner:
                     self.session,
                     verify_tls=instance.verify_tls,
                     on_envelope=self._on_envelope,
-                    on_result=self.state.apply_result,
+                    on_result=self._on_result,
+                    on_protocol_error=self._on_protocol_error,
                 )
                 await self.connection.connect()
                 self._event_task = asyncio.create_task(
@@ -483,14 +486,44 @@ class BotRunner:
 
     # -- envelope / event handling ------------------------------------------
 
+    def _on_result(self, result: CommandResult) -> None:
+        self.state.apply_result(result)
+
+    def _on_protocol_error(self, kind: str, exc: Exception, payload: Any) -> None:
+        self._protocol_errors += 1
+        detail = str(payload)
+        if len(detail) > 400:
+            detail = detail[:400] + "…"
+        self.emit_log(
+            "protocol.error",
+            f"Malformed {kind}: {type(exc).__name__}: {exc}",
+            {"kind": kind, "detail": detail},
+        )
+        if self._protocol_errors >= 3:
+            self._request_resync()
+
+    def _request_resync(self) -> None:
+        if self.connection is None or not self.connection.is_connected:
+            return
+        now = time.monotonic()
+        if now - self._last_resync_at < 60.0:
+            return
+        self._last_resync_at = now
+        self._protocol_errors = 0
+        asyncio.create_task(self._resync_snapshot())
+
+    async def _resync_snapshot(self) -> None:
+        if self.connection is not None:
+            self.emit_log("protocol.resync", "Requesting a full snapshot after malformed frames.")
+            await self.connection.request_snapshot()
+
     async def _on_envelope(self, envelope: dict[str, Any]) -> None:
         etype = envelope.get("type")
         if etype == "room.snapshot":
-            room = envelope.get("room")
-            if not isinstance(room, dict):
-                return
+            room = envelope["room"]
             previous_room = self.state.room_id
             self.state.apply_snapshot(room)
+            self._protocol_errors = 0
             self._save_persisted_state()
             entered = self.state.room_id != previous_room
             if entered:
@@ -511,12 +544,11 @@ class BotRunner:
                     self.request_wake(f"Arrived in {self.state.room_label or self.state.room_id}")
             return
         if etype == "room.event":
-            event = envelope.get("event")
-            if isinstance(event, dict):
-                if self._event_queue is not None:
-                    await self._event_queue.put(event)
-                else:
-                    await self._process_event(event)
+            event = envelope["event"]
+            if self._event_queue is not None:
+                await self._event_queue.put(event)
+            else:
+                await self._process_event(event)
             return
         if etype == "error":
             self.emit_log("error", f"Server error ({envelope.get('code')}): {envelope.get('message')}")

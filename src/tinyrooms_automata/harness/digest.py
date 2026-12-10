@@ -444,7 +444,10 @@ def render_perception_digest(state: Any, limits: PerceptionLimits | None = None)
     if state.open_container_id:
         container = state.containers.get(state.open_container_id)
         if container:
-            lines.append(f"**Open container: {container.get('label')}** {_handle('prop', container.get('instance_id'))}:")
+            lines.append(
+                f"**Open container: {container.get('label') or container.get('instance_id') or 'Container'}** "
+                f"{_handle('prop', container.get('instance_id'))}:"
+            )
             cards = container.get("cards") or []
             if cards:
                 for card in cards[: limits.card_limit]:
@@ -516,7 +519,7 @@ def render_perception_digest(state: Any, limits: PerceptionLimits | None = None)
             style = str(message.get("style") or "normal")
             prefix = {"thinking": "(thinking) ", "spiky": "(shouting) ", "emote": "*"}.get(style, "")
             suffix = "*" if style == "emote" else ""
-            speaker = str(message.get("speaker") or "system")
+            speaker = str(message.get("speaker") or message.get("speaker_label") or "system")
             lines.append(f"  - {speaker}: {prefix}{message.get('text', '')}{suffix}")
     if state.phone_feed:
         lines.append("**Recent Phone Messages**:")
